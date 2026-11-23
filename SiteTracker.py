@@ -126,9 +126,14 @@ class SiteTrackerDrive:
                 pass
             except KeyError:
                 pass
+            except requests.exceptions.JSONDecodeError:
+                pass
 
-        if 'nextRecordsUrl' in response.json():
-            self.get(response.json()['nextRecordsUrl'], base_url=True)
+        try:
+            if 'nextRecordsUrl' in response.json():
+                self.get(response.json()['nextRecordsUrl'], base_url=True)
+        except requests.exceptions.JSONDecodeError:
+            pass
 
         return response
 
@@ -166,18 +171,28 @@ class SiteTrackerDrive:
         ret = self.values
         return ret
 
-    def get_record(self, object_id, record_id, keys: list = None):
+    def get_record(self, object_id, record_id, keys: list = None, exclude_defaults=False):
         if keys is None:
             keys = []
-        keys += ['id', 'name']
+
+        if not exclude_defaults:
+            keys += ['id', 'name']
         keys = sorted(list(set(keys)))
 
         column_string = ",".join(keys)
 
+        query = f"select {column_string} from {object_id} where id = '{record_id}'"
+        print(f"Trying : {query}")
         ret = self.execute_sql_query(f"select {column_string} from {object_id} where id = '{record_id}'")
 
         ret = ret.json()['records'][0]
         return ret
+
+    def get_record_object_id(self, record_id):
+        key_prefix = record_id[:3]
+        query = f"""SELECT QualifiedApiName, Label, KeyPrefix FROM EntityDefinition WHERE KeyPrefix = '{key_prefix}'"""
+        ret = self.execute_sql_query(query).json()['records'][0]
+        return ret['QualifiedApiName']
 
     def list_object_fields(self, object_id):
         """
@@ -227,11 +242,15 @@ class SiteTrackerDrive:
         """
         keys = ['title', 'fileextension', 'LatestPublishedVersionId']
         key_str = ','.join(keys)
-        content_document = self.execute_sql_query(f"SELECT {key_str} FROM ContentDocument WHERE id = '{content_document_id}'").json()['records'][0]
 
+        query = f"SELECT {key_str} FROM ContentDocument WHERE id = '{content_document_id}'"
+        print(f"Trying : {query}")
+        content_document = self.execute_sql_query(query).json()['records'][0]
+        print(f"Sitetracker debugging: {content_document}")
         file_version_id = content_document['LatestPublishedVersionId']
         name = f"{content_document['Title']}.{content_document['FileExtension']}"
         link = f"sobjects/ContentVersion/{file_version_id}/VersionData"
+
         data = self.get(link, base_url=False)
 
         if save_path is None:
