@@ -485,12 +485,13 @@ class CoreMaterialManager:
         ret = self.enact_action(action)
         return ret
 
-    def set_inventory(self, user_id, site_id, item_id, qty: int):
+    def set_inventory(self, user_id, site_id, item_id, qty: int, mat_id=None):
         action = Action(
             action_type='set_inventory',
             user=user_id,
             site_id=site_id,
             item_id=item_id,
+            mat_id=mat_id,
             qty=qty
         )
         ret = self.enact_action(action)
@@ -1392,6 +1393,7 @@ class CoreMaterialManager:
         user_id = action.data['user']
         site_id = action.data['site_id']
         item_id = action.data['item_id']
+        mat_id = action.data['mat_id']
         qty = action.data['qty']
 
         # ensures that the qty is actually a qty
@@ -1401,8 +1403,13 @@ class CoreMaterialManager:
 
         site_obj = self.find_site(site_id)
 
-        catalogue_item_obj = self.ensure_item(item_id)
-        material_obj = self.ensure_material(site_obj, catalogue_item_obj.item_id)
+        if mat_id is None:
+            catalogue_item_obj = self.ensure_item(item_id)
+            material_obj = self.ensure_material(site_obj, catalogue_item_obj.item_id)
+        else:
+            material_obj = self.lookup(mat_id)
+            if not isinstance(material_obj, Material):
+                raise TypeError(f"Expected material object, found {material_obj} of type {type(material_obj)}")
 
         # make note of what the inventory was previously
         action.add_output('previous_qty', material_obj.qty)

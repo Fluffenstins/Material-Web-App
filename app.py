@@ -28,8 +28,6 @@ GRAPH_DRIVE.batch_instructions = False
 
 SITETRACKER_EXPLORER = SiteTrackerExplorer()
 
-
-
 UPLOAD_FOLDER = 'Uploads'
 
 template_dir = os.path.abspath('Templates')
@@ -1955,10 +1953,12 @@ def api_set_inventory():
     data = request.get_json()
     site_id = data.get('site_id')
     item = data.get('item')
+    material_id = data.get('material')
     qty = data.get('qty')
 
     site_obj = MATERIAL_APP.find_site(site_id)
     item_obj = MATERIAL_APP.find_item(item)
+    material_obj = MATERIAL_APP.lookup(material_id)
 
     user_obj = MATERIAL_APP.find_user(flask_login.current_user.id)
 
@@ -1970,16 +1970,35 @@ def api_set_inventory():
         return jsonify({
             "error": f"User \"{user_obj}\" not found."
         }), 404
-    if item_obj is None:
+    if material_obj is None and item_obj is None:
+        return jsonify({
+            "error": f"Material \"{material_id}\" not found."
+        }), 404
+    if not isinstance(material_obj, Material):
+        return jsonify({
+            "error": f"ID provided, \"{material_id}\" is not a material object."
+        }), 404
+    if item_obj is None and material_obj is None:
         return jsonify({
             "error": f"Item \"{item}\" not found."
         }), 404
 
+    if item_obj is None:
+        item_id = None
+    else:
+        item_id = item_obj.id
+
+    if material_obj is None:
+        material_id = None
+    else:
+        material_id = material_obj.id
+
     ret = MATERIAL_APP.set_inventory(
         user_id=user_obj.id,
         site_id=site_obj.id,
+        mat_id=material_id,
         qty=qty,
-        item_id=item_obj.id
+        item_id=item_id
     )
 
     return jsonify({

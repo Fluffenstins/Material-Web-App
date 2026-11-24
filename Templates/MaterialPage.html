@@ -238,7 +238,8 @@ function updateCount() {
   }
 
   // post change to server
-  setInventory("{{material_obj.site.id}}", "{{material_obj.item.item_id}}", newValue);
+  setInventory("{{material_obj.site.id}}", "{{material_obj.id}}", newValue);
+  // setInventory("{{material_obj.id}}", newValue);
 
   // Set previous = current
   previousEl.textContent = currentEl.textContent;
@@ -252,11 +253,11 @@ function updateCount() {
   input.value = "";
 }
 
-async function setInventory(site_id, item_id, qty) {
+async function setInventory(site_id, mat_id, qty) {
 	
 	const data = {
 	"site_id": site_id,
-	"item": item_id,
+	"material": mat_id,
 	"qty": qty
 	};
 	let ret = await post_request("/api/setInventory", data);
@@ -288,6 +289,10 @@ return ret;
 function handleButtonUrl(action) {
 			window.open(action, '_blank');
         }
+		
+function display_generic_error(text) {
+	console.log(text);
+}
 </script>
 
 </body>
