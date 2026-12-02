@@ -318,7 +318,7 @@ def permission_denied_url():
 
 @app.route("/material")
 @flask_login.login_required
-@permission_required(['edit_material', 'edit_all'])
+@permission_required(['edit_material', 'edit_all', 'read_all', 'read_material'])
 def material_url():
     item_id = request.args.get('item_id', default="")
     material_obj = MATERIAL_APP.lookup(item_id)
@@ -512,7 +512,7 @@ def user_chart_url():
 
 @app.route("/catalogue")
 @flask_login.login_required
-@permission_required(['read_catalogue_item', 'edit_catalogue_item', 'edit_all'])
+@permission_required(['read_catalogue_item', 'edit_catalogue_item', 'edit_all', 'read_all'])
 def catalogue_url():
     item_id = request.args.get('item_id', default="")
     catalogue_item_obj = MATERIAL_APP.lookup(item_id)

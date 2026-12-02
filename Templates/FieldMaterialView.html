@@ -47,7 +47,7 @@
 		{% endwith %}
 	</div>
 	<div class="{{table_id}}-edit-column" style="flex: 0.75;">
-		<div class="{{table_id}}-edit-submit-btn">Consume Material</div>
+		<div class="{{table_id}}-edit-submit-btn" onclick="{{table_id}}_consume_material()">Consume Material</div>
 	</div>
 </div>
 
@@ -64,6 +64,11 @@
 
 function handle_button_redirect(url) {
 	window.location.href = url;
+}
+
+
+function {{table_id}}_consume_material() {
+	console.log("Yahoooooo");
 }
 
 </script>
